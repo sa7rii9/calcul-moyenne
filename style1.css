@@ -1,0 +1,129 @@
+/* ===== Developer Theme - Dark Tech ===== */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: 'Consolas', 'Courier New', monospace;
+}
+
+body{
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 30px;
+}
+
+.container{
+    max-width: 1200px;
+    margin: auto;
+    background: #1e293b;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 0 25px rgba(0,255,150,0.15);
+}
+
+h1{
+    text-align: center;
+    margin-bottom: 25px;
+    color: #f886fc;
+    letter-spacing: 2px;
+}
+
+h3{
+    margin:15px 0;
+    color:#f886fc;
+}
+
+/* Inputs & Select */
+select,input{
+    padding:8px;
+    margin:5px;
+    border-radius:6px;
+    border:1px solid #334155;
+    background:#0f172a;
+    color:#e2e8f0;
+    outline:none;
+    transition:0.3s;
+}
+
+select:focus,input:focus{
+    border-color:#f886fc;
+    box-shadow:0 0 8px #f886fc;
+}
+
+/* Buttons */
+button{
+    padding:8px 15px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    background:linear-gradient(45deg,#f886fc,#cc8bc9);
+    color:#0f172a;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+    box-shadow:0 0 10px #e77ce2;
+}
+
+/* Table */
+table{
+    width:100%;
+    margin-top:20px;
+    border-collapse:collapse;
+    overflow:hidden;
+    border-radius:10px;
+}
+
+th{
+    background:#f063e4;
+    color:#0f172a;
+    padding:10px;
+}
+
+td{
+    padding:8px;
+    text-align:center;
+    border-bottom:1px solid #334155;
+}
+
+tr:nth-child(even){
+    background:#162033;
+}
+
+tr:hover{
+    background:#ed6ff1;
+    transition:0.3s;
+}
+
+/* Result */
+.result{
+    margin-top:20px;
+    font-size:22px;
+    text-align:center;
+    font-weight:bold;
+}
+
+.success{
+    color:#22c55e;
+}
+
+.fail{
+    color:#ef4444;
+}
+
+/* Scrollbar Dev Style */
+::-webkit-scrollbar{
+    width:8px;
+}
+
+::-webkit-scrollbar-track{
+    background:#0f172a;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#22d3ee;
+    border-radius:10px;
+}

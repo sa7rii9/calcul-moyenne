@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>ISTIC - Calcul Moyenne Intelligent</title>
+<link rel="stylesheet" href="style1.css">
+<style>
+
+</style>
+</head>
+<body>
+
+<div class="container">
+    
+
+<h1>ISTIC - Calcul Moyenne</h1>
+<hr>
+
+<h3>➕ Ajouter nouvelle matière à la liste</h3>
+
+Nom:
+<input type="text" id="newNom">
+
+Coef:
+<input type="number" id="newCoef" step="0.5">
+
+TP obligatoire ?
+<select id="newTP">
+<option value="true">Oui</option>
+<option value="false">Non</option>
+</select>
+
+<button onclick="ajouterALaListe()">Ajouter à la liste</button>
+
+<hr>
+<hr>
+
+<h3>Choisir Branche & Semestre</h3>
+
+Branche:
+<select id="branche">
+    <option value="">-- Choisir --</option>
+    <option value="LISI">LISI</option>
+    <option value="GLSI">GLSI</option>
+</select>
+
+Semestre:
+<select id="semestre">
+    <option value="">-- Choisir --</option>
+    <option value="1">Semestre 1</option>
+    <option value="2">Semestre 2</option>
+    <option value="3">Semestre 3</option>
+    <option value="4">Semestre 4</option>
+    <option value="5">Semestre 5</option>
+</select>
+
+<hr>
+
+<select id="matiereSelect"></select>
+
+Coef:
+<input type="number" id="coef" step="0.5">
+
+TP obligatoire ?
+<select id="tpObligatoire">
+<option value="true">Oui</option>
+<option value="false">Non</option>
+</select>
+
+<button onclick="ajouterMatiere()">Ajouter</button>
+
+<hr>
+
+<table>
+<thead>
+<tr>
+<th>Matière</th>
+<th>Coef</th>
+<th>DS ?</th>
+<th>Exam ?</th>
+<th>DS</th>
+<th>Exam</th>
+<th>TP</th>
+<th>Moyenne</th>
+<th>Supprimer</th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+<br>
+<button onclick="calculer()">Calculer Moyenne Générale</button>
+
+<div class="result" id="resultat"></div>
+
+</div>
+
+<script>
+
+let programme = JSON.parse(localStorage.getItem("programme")) || {
+
+LISI: {
+
+1: [
+{nom:"Algèbre 1",coef:1.5,tp:false},
+{nom:"Analyse 1",coef:1.5,tp:false},
+{nom:"Electricité-Electronique",coef:2,tp:true},
+{nom:"Propagation et rayonnement",coef:1,tp:false},
+{nom:"Système d'exploitation 1",coef:2,tp:true},
+{nom:"Systèmes Logiques",coef:1.5,tp:true},
+{nom:"Algorithmique et structure des données",coef:2,tp:false},
+{nom:"Atelier Programmation 1",coef:1.5,tp:true},
+{nom:"Anglais 1",coef:1,tp:false},
+{nom:"Techniques de communication 1",coef:1,tp:false}
+],
+
+2: [
+{nom:"Algèbre 2",coef:1,tp:false},
+{nom:"Analyse 2",coef:1,tp:false},
+{nom:"Fonctions Electronique",coef:1,tp:false},
+{nom:"Initiation au traitement du signal",coef:1,tp:true},
+{nom:"Architecture des ordinateurs",coef:2,tp:true},
+{nom:"Transmission de données",coef:1,tp:false},
+{nom:"Algorithmique, Structure des données et Complexité",coef:1.5,tp:false},
+{nom:"Atelier Programmation 2",coef:1.5,tp:true},
+{nom:"Systèmes d'exploitation 2",coef:2,tp:true},
+{nom:"Anglais 2",coef:1,tp:false},
+{nom:"Techniques de communication 2",coef:1,tp:false},
+{nom:"Culture et Compétences Numériques",coef:1,tp:false}
+]
+
+}
+
+};
+
+function sauvegarderProgramme(){
+    localStorage.setItem("programme", JSON.stringify(programme));
+}
+
+const brancheSelect = document.getElementById("branche");
+const semestreSelect = document.getElementById("semestre");
+const select = document.getElementById("matiereSelect");
+const tbody = document.getElementById("tableBody");
+
+function chargerMatieres(){
+
+const branche = brancheSelect.value;
+const semestre = semestreSelect.value;
+
+select.innerHTML="";
+matieres = [];
+
+if(programme[branche] && programme[branche][semestre]){
+    matieres = programme[branche][semestre];
+}
+
+if(matieres.length === 0){
+    select.innerHTML = `<option>Liste vide</option>`;
+    return;
+}
+
+matieres.forEach((m,i)=>{
+    select.innerHTML += `<option value="${i}">${m.nom}</option>`;
+});
+
+select.dispatchEvent(new Event("change"));
+ajouterToutesLesMatieres(); // 🔥 ajout automatique
+}
+
+brancheSelect.addEventListener("change", chargerMatieres);
+semestreSelect.addEventListener("change", chargerMatieres);
+
+select.addEventListener("change",()=>{
+const m = matieres[select.value];
+if(!m) return;
+document.getElementById("coef").value = m.coef;
+document.getElementById("tpObligatoire").value = m.tp;
+});
+
+function ajouterMatiere(){
+
+if(matieres.length === 0) return;
+
+const index = select.value;
+const nom = matieres[index].nom;
+const coef = parseFloat(document.getElementById("coef").value);
+const tpObligatoire = document.getElementById("tpObligatoire").value === "true";
+
+const row = document.createElement("tr");
+
+row.innerHTML = `
+<td>${nom}</td>
+<td>${coef}</td>
+<td><input type="checkbox" class="hasDS" checked></td>
+<td><input type="checkbox" class="hasExam" checked></td>
+<td><input type="number" class="ds"></td>
+<td><input type="number" class="exam"></td>
+<td>${tpObligatoire ? '<input type="number" class="tp">' : '—'}</td>
+<td class="moy">-</td>
+<td><button onclick="this.parentElement.parentElement.remove()">X</button></td>
+`;
+
+row.dataset.coef = coef;
+row.dataset.tpObligatoire = tpObligatoire;
+
+tbody.appendChild(row);
+}
+
+function calculer(){
+
+let total=0;
+let totalCoef=0;
+
+const rows = tbody.querySelectorAll("tr");
+
+rows.forEach(row=>{
+
+const coef = parseFloat(row.dataset.coef);
+const tpObligatoire = row.dataset.tpObligatoire === "true";
+
+const hasDS = row.querySelector(".hasDS").checked;
+const hasExam = row.querySelector(".hasExam").checked;
+
+const ds = parseFloat(row.querySelector(".ds").value)||0;
+const exam = parseFloat(row.querySelector(".exam").value)||0;
+const tpInput = row.querySelector(".tp");
+const tp = tpInput ? (parseFloat(tpInput.value)||0) : 0;
+
+let moyenne = 0;
+
+if(tpObligatoire){
+if(hasDS && hasExam){
+moyenne = ds*0.3 + exam*0.6 + tp*0.1;
+}
+else if(hasDS){
+moyenne = ds*0.3 + tp*0.7;
+}
+else if(hasExam){
+moyenne = exam*0.7 + tp*0.3;
+}
+else{
+moyenne = tp;
+}
+}else{
+if(hasDS && hasExam){
+moyenne = ds*0.3 + exam*0.7;
+}
+else if(hasDS){
+moyenne = ds;
+}
+else if(hasExam){
+moyenne = exam;
+}
+}
+
+row.querySelector(".moy").innerText = moyenne.toFixed(2);
+
+total += moyenne * coef;
+totalCoef += coef;
+
+});
+
+if(totalCoef === 0) return;
+
+const moyenneGenerale = total/totalCoef;
+const resultDiv = document.getElementById("resultat");
+
+if(moyenneGenerale>=10){
+resultDiv.className="result success";
+resultDiv.innerHTML=`Moyenne Générale: ${moyenneGenerale.toFixed(2)} / 20 ✅`;
+}else{
+resultDiv.className="result fail";
+resultDiv.innerHTML=`Moyenne Générale: ${moyenneGenerale.toFixed(2)} / 20 ❌`;
+}
+
+}
+function ajouterALaListe(){
+
+    const branche = brancheSelect.value;
+    const semestre = semestreSelect.value;
+
+    if(!branche || !semestre){
+        alert("اختار branche و semestre قبل ❗");
+        return;
+    }
+
+    const nom = document.getElementById("newNom").value.trim();
+    const coef = parseFloat(document.getElementById("newCoef").value);
+    const tp = document.getElementById("newTP").value === "true";
+
+    if(!nom || !coef){
+        alert("عمر الاسم و الcoef ❗");
+        return;
+    }
+
+    // إذا ما فماش semestre موجود نعملوه
+    if(!programme[branche][semestre]){
+        programme[branche][semestre] = [];
+    }
+
+    // نزيد المادة
+    programme[branche][semestre].push({
+        nom: nom,
+        coef: coef,
+        tp: tp
+    });
+    sauvegarderProgramme();
+    // نعمل refresh للـ liste
+    chargerMatieres();
+
+    // نفرغ الفورم
+    document.getElementById("newNom").value = "";
+    document.getElementById("newCoef").value = "";
+
+    alert("تمت إضافة المادة بنجاح ✅");
+    
+}
+function ajouterToutesLesMatieres(){
+
+    // نفرغ التابل قبل (باش ما يعاودش يضاعفهم)
+    tbody.innerHTML = "";
+
+    if(matieres.length === 0) return;
+
+    matieres.forEach((m,i)=>{
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+        <td>${m.nom}</td>
+        <td>${m.coef}</td>
+        <td><input type="checkbox" class="hasDS" checked></td>
+        <td><input type="checkbox" class="hasExam" checked></td>
+        <td><input type="number" class="ds"></td>
+        <td><input type="number" class="exam"></td>
+        <td>${m.tp ? '<input type="number" class="tp">' : '—'}</td>
+        <td class="moy">-</td>
+        <td><button onclick="this.parentElement.parentElement.remove()">X</button></td>
+        `;
+
+        row.dataset.coef = m.coef;
+        row.dataset.tpObligatoire = m.tp;
+
+        tbody.appendChild(row);
+
+    });
+
+}
+</script>
+
+</body>
+</html>
